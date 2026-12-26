@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Real City Kit: put a giant duck in any real city</title>
+<meta name="description" content="Make short pixel-art videos of real cities from free map data. You choose the city and the words, your computer draws the rest.">
+<meta name="theme-color" content="#0F2236">
+<link rel="canonical" href="https://azaki-developer.github.io/real-city-kit/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://azaki-developer.github.io/real-city-kit/">
+<meta property="og:title" content="Put a giant duck in any real city">
+<meta property="og:description" content="The Real City Kit makes short videos from free map data. By @zaki.cities.">
+<meta property="og:image" content="https://azaki-developer.github.io/real-city-kit/assets/share.jpg?v=3ef61e53">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon-48.png?v=14103951" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=9cca1725">
+<link rel="preload" href="fonts/tiktok-sans.woff2?v=1efdea09" as="font" type="font/woff2" crossorigin>
+<style>
+/* The look comes from the videos: navy game panels, light blue line, yellow, corners cut by one big pixel. */
+@font-face { font-family: "TikTok Sans"; src: url("fonts/tiktok-sans.woff2?v=1efdea09") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --ink: #0F2236; --panel: #143A5A; --panel2: #1E527C; --on: #2F7FB8; --line: #CFEAFF; --soft: #DCEBF7; --sun: #FFD23F; --red: #F2694B; --blue: #4C9BE8; --green: #5DBB7B; --px: 4px;
+  --cut: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))); }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 400 20px/1.5 "TikTok Sans", "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; }
+img, video { display: block; }
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3 { font-weight: 900; line-height: 1.06; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(36px, 5vw, 60px); }
+h3 { font-size: 24px; line-height: 1.2; }
+p { max-width: 60ch; }
+.in { width: min(1120px, 100% - 40px); margin-inline: auto; }
+section { padding: clamp(64px, 9vw, 112px) 0; }
+:focus-visible { outline: 4px solid var(--red); outline-offset: 3px; }
+.btn { display: inline-block; min-height: 56px; padding: 14px 24px 15px; font: 800 20px/1.3 "TikTok Sans", "Segoe UI", Arial, sans-serif; text-decoration: none; color: var(--ink); background: var(--sun); border: 0; clip-path: var(--cut); cursor: pointer; }
+.btn:hover { background: #fff; }
+.mini { font: 700 16px/1 "TikTok Sans", "Segoe UI", Arial, sans-serif; min-height: 44px; padding: 0 16px; color: #fff; background: var(--ink); border: 0; clip-path: var(--cut); cursor: pointer; }
+.mini:hover { background: var(--panel2); }
+
+/* top */
+.top { position: relative; padding: 0; background: var(--ink); color: #fff; overflow: hidden; }
+.film { position: relative; height: 52svh; min-height: 330px; }
+.film img, .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 66%; }
+.film img { image-rendering: pixelated; }
+.film .mini { position: absolute; right: 16px; top: 14px; z-index: 2; }
+.name { position: absolute; z-index: 2; left: 16px; top: 14px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 6px; font-weight: 800; font-size: 17px; background: var(--ink); clip-path: var(--cut); }
+.name img { position: static; width: 34px; height: 34px; image-rendering: auto; }
+.say { position: relative; z-index: 1; width: min(640px, 100% - 24px); margin: -44px auto 28px; padding: 24px 20px 26px; background: var(--panel); border: 3px solid var(--line); }
+.say h1 { font-size: clamp(36px, 10.2vw, 66px); text-wrap: wrap; }
+.say h1 b { display: block; font-weight: inherit; color: var(--sun); }
+.say p { margin: 16px 0 22px; }
+.say .btn { width: 100%; text-align: center; }
+.say small { display: block; margin-top: 14px; font-size: 17px; color: var(--soft); }
+@media (min-width: 900px) {
+  .film { height: min(100svh, 56.25vw); min-height: 620px; }
+  .film img, .film video { object-position: 100% 50%; }
+  .film .mini { right: 24px; top: 24px; } .name { left: 24px; top: 24px; }
+  .say { position: absolute; left: max(24px, calc(50vw - 640px)); bottom: 40px; width: min(47vw, 620px); margin: 0; padding: 30px 32px 32px; }
+  .say h1 { font-size: clamp(42px, 4.75vw, 70px); }
+  .say .btn { width: auto; }
+}
+
+/* A, B, C: the menu from the videos */
+.pick { background: var(--ink); color: #fff; }
+.pick .in { display: grid; gap: 32px; }
+.pick .lead { margin-top: 18px; color: var(--soft); }
+.menu { margin-top: 32px; padding: 10px; background: var(--panel); border: 3px solid var(--line); max-width: 560px; }
+.menu p { padding: 4px 8px 12px; font-size: 25px; font-weight: 900; line-height: 1.2; color: var(--sun); }
+.opt { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 0 16px; align-items: center; width: 100%; padding: 10px 56px 11px 10px; text-align: left; font: inherit; color: #fff; background: var(--panel2); border: 0; border-block: 3px solid var(--panel2); cursor: pointer; }
+.opt + .opt { margin-top: 6px; }
+.opt i { grid-row: span 2; display: grid; place-items: center; height: 52px; font: 900 30px/1 "TikTok Sans", Arial, sans-serif; background: var(--red); clip-path: var(--cut); }
+.opt:nth-of-type(2) i { background: var(--blue); } .opt:nth-of-type(3) i { background: var(--green); }
+.opt b { font-weight: 800; font-size: 22px; line-height: 1.25; }
+.opt span { font-size: 17px; line-height: 1.35; color: var(--soft); }
+.opt svg { position: absolute; right: 10px; bottom: 4px; display: none; }
+.opt:hover, .opt[aria-pressed=true] { background: var(--on); }
+.opt[aria-pressed=true] { border-color: var(--line); } .opt[aria-pressed=true] svg { display: block; } .opt[aria-pressed=true] span { color: #fff; }
+.time { height: 14px; margin-top: 10px; background: var(--ink); border: 3px solid var(--ink); max-width: 560px; } .time i { display: block; height: 100%; width: 100%; background: var(--sun); transform-origin: 0 0; }
+.show { justify-self: center; width: min(360px, 82vw); }
+.show video { width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--panel); border: 3px solid var(--line); }
+.show div { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; font-size: 17px; color: var(--soft); }
+.show .mini { background: var(--panel2); } .show .mini:hover { background: var(--on); }
+@media (min-width: 900px) { .pick .in { grid-template-columns: 1fr 384px; gap: 72px; align-items: center; } .show { width: 384px; } }
+
+/* map and drawing */
+.real { background: var(--soft); }
+.real p { margin-top: 18px; }
+.cmp { --x: 46%; position: relative; margin-top: 32px; aspect-ratio: 4 / 3; border: 3px solid var(--ink); overflow: hidden; background: var(--ink); touch-action: pan-y; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.cmp img + img { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.cmp span { position: absolute; bottom: 14px; padding: 5px 10px 6px; font-weight: 800; font-size: 17px; line-height: 1.2; color: #fff; background: var(--ink); clip-path: var(--cut); pointer-events: none; }
+.cmp .l { left: 14px; } .cmp .r { right: 14px; }
+.cmp u { position: absolute; top: 0; bottom: 0; left: var(--x); width: 6px; margin-left: -3px; background: var(--sun); pointer-events: none; }
+.cmp u::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; background: var(--sun); clip-path: polygon(0 50%, 36% 14%, 36% 40%, 64% 40%, 64% 14%, 100% 50%, 64% 86%, 64% 60%, 36% 60%, 36% 86%); }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cmp:has(input:focus-visible) { outline: 4px solid var(--red); outline-offset: 3px; }
+.real .fine { font-size: 17px; margin-top: 16px; }
+
+/* how you use it */
+.two { display: grid; gap: 48px; margin-top: 40px; }
+.two > div { min-width: 0; }
+.two h3 + * { margin-top: 14px; }
+.two > div > p:last-child { margin-top: 16px; }
+.type { padding: 18px 20px 20px; color: #fff; background: var(--panel); border: 3px solid var(--ink); font-size: 20px; }
+.type::before { content: "You write:"; display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; color: var(--sun); }
+pre { overflow-x: auto; padding: 18px 20px 20px; color: #fff; background: var(--ink); font: 400 15.5px/1.62 Consolas, "SF Mono", Menlo, monospace; tab-size: 2; } pre b { font-weight: 400; color: var(--sun); }
+.out { margin-top: 56px; } .out p { font-weight: 700; max-width: none; }
+.out div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; padding: 6px; background: var(--ink); }
+.out img { width: 100%; height: auto; }
+@media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; gap: 64px; } }
+@media (max-width: 620px) { .out div { grid-template-columns: repeat(2, 1fr); } }
+
+/* folder */
+.box { background: var(--soft); }
+.box .in { display: grid; gap: 56px; }
+.files { margin-top: 28px; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
+.files li { display: grid; gap: 2px; padding: 12px 0 13px; border-bottom: 2px solid #A9C6DC; }
+.files code { font: 700 17px/1.45 Consolas, "SF Mono", Menlo, monospace; }
+.files span { font-size: 18px; line-height: 1.42; }
+.need p + p { margin-top: 16px; } .need h2 { font-size: clamp(30px, 3.6vw, 42px); margin-bottom: 20px; }
+@media (min-width: 900px) { .box .in { grid-template-columns: 1.35fr 1fr; gap: 80px; } .files li { grid-template-columns: 230px 1fr; gap: 20px; } }
+
+/* rules */
+.rules table { width: 100%; margin-top: 32px; border-collapse: collapse; }
+.rules td { padding: 13px 0 14px; border-bottom: 2px solid var(--soft); vertical-align: top; }
+.rules td:first-child { width: 84px; font-weight: 900; } .rules .y td:first-child { color: #1F7A41; } .rules .n td:first-child { color: #C23A1D; }
+
+/* price */
+.price { background: var(--sun); }
+.price h2 { font-size: clamp(44px, 7.4vw, 92px); }
+.price p { margin: 20px 0 30px; font-size: 22px; line-height: 1.45; }
+.price .btn { color: #fff; background: var(--ink); } .price .btn:hover { background: var(--panel2); }
+.price small { display: block; margin-top: 18px; font-size: 18px; }
+
+/* questions */
+.ask .in { max-width: 860px; } .ask h2 { margin-bottom: 28px; }
+details { border-top: 2px solid #A9C6DC; } details:last-of-type { border-bottom: 2px solid #A9C6DC; }
+summary { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; font-weight: 800; font-size: 21px; line-height: 1.3; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 20px; height: 20px; margin-top: 4px; background: var(--ink); clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%); } details[open] summary::after { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); }
+details p { padding: 0 44px 22px 0; }
+
+footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--soft); background: var(--ink); font-size: 17px; } footer p + p { margin-top: 10px; } footer a { color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="film" id="film">
+    <picture><source media="(max-width: 899px) and (orientation: portrait)" srcset="assets/top-tall.webp?v=805c2ba9" width="360" height="640"><img src="assets/top-wide.webp?v=24e7f168" width="640" height="360" alt="A rubber duck, taller than most houses, swims in the river in Rotterdam. Everything is pixel art."></picture>
+    <div class="name"><img src="assets/icon-180.png?v=9cca1725" width="34" height="34" alt="">Real City Kit</div>
+    <button class="mini" id="stop" type="button" hidden>Pause</button>
+  </div>
+  <div class="say">
+    <h1>Put a giant duck <b>in any real city.</b></h1>
+    <p>The Real City Kit makes short videos from free map data. You choose the city and the words, your computer draws the rest.</p>
+    <a class="btn" href="https://ig.me/m/zaki.cities" target="_blank" rel="noopener">Write KIT on Instagram</a>
+    <small>€29 for the first 20 people, then €39. The shop is not open yet.</small>
+  </div>
+</header>
+
+<main>
+<section class="pick">
+  <div class="in">
+    <div>
+      <h2>What do you want to make?</h2>
+      <p class="lead">The kit has three kinds of videos. Change the city, the words, the colours and the name on the duck.</p>
+      <div class="menu" role="group" aria-label="Choose a video">
+        <p>Pick one</p>
+        <button class="opt" type="button" aria-pressed="true" data-v="tour-rotterdam" data-s="Rotterdam, 14 seconds"><i>A</i><b>City tour</b><span>The whole city, one landmark, then night</span></button>
+        <button class="opt" type="button" aria-pressed="false" data-v="quiz-barcelona" data-s="Barcelona, 14 seconds"><i>B</i><b>City quiz</b><span>One question, three answers, a timer</span></button>
+        <button class="opt" type="button" aria-pressed="false" data-v="day-prague" data-s="Prague, 12 seconds"><i>C</i><b>Day and night</b><span>One place from morning to morning</span></button>
+      </div>
+      <div class="time" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+    <div class="show">
+      <video id="demo" width="720" height="1280" poster="assets/tour-rotterdam.webp?v=cbb43379" muted loop playsinline preload="none" aria-label="Example video made with the kit"></video>
+      <div><span id="what">Rotterdam, 14 seconds</span><button class="mini" id="sound" type="button">Sound on</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="real">
+  <div class="in">
+    <h2>The houses are real.</h2>
+    <p>On the left is the free map of Lisbon. On the right is the same place, drawn by the kit. Move the line.</p>
+    <div class="cmp" id="cmp">
+      <img src="assets/lisbon-drawn.webp?v=4fc33d05" width="480" height="360" loading="lazy" alt="Lisbon at the river as pixel art, with red roofs, trees and a giant duck in the water">
+      <img src="assets/lisbon-map.webp?v=cc05e441" width="480" height="360" loading="lazy" alt="The same place as map lines: outlines of houses, streets, trees and the river">
+      <span class="l">Map</span><span class="r">Video</span><u></u>
+      <input type="range" min="0" max="100" value="46" aria-label="Move the line between the map and the drawing">
+    </div>
+    <p class="fine">There are 11,005 buildings in this square of 3 x 3 km. The map knows the height of 473 of them and the number of floors of 2,945. The others get a typical height.</p>
+  </div>
+</section>
+
+<section class="how">
+  <div class="in">
+    <h2>Write a sentence or change a small file.</h2>
+    <div class="two">
+      <div>
+        <h3>With Claude Code</h3>
+        <p class="type">Make a city tour of Lisbon. My account is @myname. The duck should swim in the river.</p>
+        <p>The kit has a skill for Claude Code. It explains how to get the map, where to put the duck and how to check the pictures. Claude Code needs a paid Claude plan.</p>
+      </div>
+      <div>
+        <h3>Without AI</h3>
+<pre tabindex="0">export default tour({
+  city: <b>'lisbon'</b>, name: <b>'Lisbon'</b>, brand: <b>'@myname'</b>,
+  hero: { x: <b>516</b>, z: <b>480</b>, h: <b>75</b> },
+  landmark: { name: <b>'Elevador de Santa Justa'</b>,
+    text: <b>'45 m (148 ft)'</b>, x: <b>-208</b>, z: <b>-123</b> },
+});</pre>
+        <p>You change a text file like this one and run three commands. The guide shows every step.</p>
+      </div>
+    </div>
+    <div class="out">
+      <p>What came out: Lisbon, 14 seconds, with music. My laptop needed about half a minute for it.</p>
+      <div><img src="assets/lisbon-1.webp?v=4e98e3df" width="360" height="640" loading="lazy" alt="Text: A giant duck in Lisbon"><img src="assets/lisbon-2.webp?v=98e0e2bd" width="360" height="640" loading="lazy" alt="Text: 11,005 buildings from the real map"><img src="assets/lisbon-3.webp?v=f6dbc77e" width="360" height="640" loading="lazy" alt="The Elevador de Santa Justa between red roofs"><img src="assets/lisbon-4.webp?v=421300ee" width="360" height="640" loading="lazy" alt="Lisbon at night. Text: Which city is next?"></div>
+    </div>
+  </div>
+</section>
+
+<section class="box">
+  <div class="in">
+    <div>
+      <h2>What is in the folder</h2>
+      <ul class="files">
+        <li><code>START-HERE.md</code><span>The guide, from the first install to your own city</span></li>
+        <li><code>.claude/skills/</code><span>The skill for Claude Code</span></li>
+        <li><code>videos/</code><span>Three templates and three finished examples</span></li>
+        <li><code>fetch_city.py</code><span>Downloads the map of any city from OpenStreetMap</span></li>
+        <li><code>make.mjs</code><span>Makes test pictures and the final video (1080 x 1920)</span></li>
+        <li><code>sound.py</code><span>Makes the music and the sounds. No songs from other people</span></li>
+        <li><code>web/</code><span>The duck, the houses, the trees and the pixel look</span></li>
+        <li><code>cities/rotterdam/</code><span>A first city, so you can start without a download</span></li>
+      </ul>
+    </div>
+    <div class="need">
+      <h2>What you need</h2>
+      <p>A Windows 11 computer with a graphics card. I tested the kit on my laptop with an NVIDIA RTX 4060. Mac and Linux are not tested yet.</p>
+      <p>Chrome, Node.js, Python and ffmpeg. They are free, and the guide has the install commands.</p>
+      <p>Claude Code, but only if you want to work with sentences.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rules">
+  <div class="in">
+    <h2>What you can do with it</h2>
+    <table>
+      <tr class="y"><td>Yes</td><td>Make as many videos as you want, also for clients and for money.</td></tr>
+      <tr class="y"><td>Yes</td><td>Change the code, the colours and the duck for your own work.</td></tr>
+      <tr class="n"><td>No</td><td>Share or sell the kit, or build another video kit from it. Your name is in your copy.</td></tr>
+      <tr class="n"><td>No</td><td>Use my orange cat. It lives only on <a href="https://www.instagram.com/zaki.cities/" target="_blank" rel="noopener">@zaki.cities</a> and is not in the kit.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="price">
+  <div class="in">
+    <h2>€29 for the first 20 people. Then €39.</h2>
+    <p>You pay once and get the folder as a zip file. The shop is not open yet. Write KIT to me on Instagram, and I send you the link when it opens.</p>
+    <a class="btn" href="https://ig.me/m/zaki.cities" target="_blank" rel="noopener">Write KIT on Instagram</a>
+    <small>I read and answer the messages myself.</small>
+  </div>
+</section>
+
+<section class="ask">
+  <div class="in">
+    <h2>Questions</h2>
+    <details><summary>Do I have to know how to code?</summary><p>No. With Claude Code you write sentences. Without it you change words and numbers in a text file. You do need to open a terminal and paste a few commands.</p></details>
+    <details><summary>Which cities work?</summary><p>Every place with houses on OpenStreetMap. I made videos of Rotterdam, Barcelona, Prague and Lisbon with it. If the map has few building heights, many houses get a typical height, and you should not use them for a "highest building" question.</p></details>
+    <details><summary>Is this AI video?</summary><p>No picture generator is used. The code draws the city from the map, so the streets are where they are in real life. I wrote the code together with Claude.</p></details>
+    <details><summary>Can I replace the duck?</summary><p>New colours are one line. For a new figure you change the file hero.js, and Claude Code can help you with that.</p></details>
+    <details><summary>What do I have to write under my video?</summary><p>© OpenStreetMap contributors. The map licence asks for it. The templates already show it in the video.</p></details>
+    <details><summary>Can you make a video of my town for me?</summary><p>Yes. Write CITY and the name of your town to me on Instagram, then we talk about it.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <p>Made by Zaki in Poznań. I post city videos on <a href="https://www.instagram.com/zaki.cities/" target="_blank" rel="noopener">@zaki.cities</a> and make interactive maps at <a href="https://azaki-developer.github.io/map-makeovers/">Map Makeovers</a>.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Ground height: Terrain Tiles on AWS. Letters: TikTok Sans.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  // moving picture at the top: loaded after the still picture, not for people who asked for less motion
+  const film = $('#film'), stop = $('#stop'), tall = matchMedia('(max-width: 899px) and (orientation: portrait)');
+  if (!calm) {
+    const v = document.createElement('video'), src = () => tall.matches ? 'assets/top-tall.mp4?v=23d37171' : 'assets/top-wide.mp4?v=d5e77d9b'; let off = false;
+    Object.assign(v, { muted: true, loop: true, playsInline: true, src: src() }); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.style.visibility = 'hidden';
+    v.addEventListener('playing', () => { v.style.visibility = ''; stop.hidden = false; }, { once: true });
+    film.querySelector('picture').after(v); const go = () => { if (!off) v.play().catch(() => {}); }; go();
+    tall.addEventListener('change', () => { v.src = src(); go(); });
+    stop.onclick = () => { off = !off; stop.textContent = off ? 'Play' : 'Pause'; off ? v.pause() : go(); };
+    new IntersectionObserver(e => e[0].isIntersecting ? go() : v.pause()).observe(film);
+  }
+  // A, B, C
+  const demo = $('#demo'), bar = $('#bar'), sound = $('#sound'), opts = [...document.querySelectorAll('.opt')]; let now = opts[0], seen = false;
+  const hand = '<svg viewBox="0 0 13 15" width="39" height="45" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0F2236" d="M4 0h2v1h-2zM3 1h1v1h-1zM6 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM6 4h4v1h-4zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h3v1h-3zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM12 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM2 10h1v1h-1zM12 10h1v1h-1zM2 11h1v1h-1zM11 11h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM3 13h1v1h-1zM10 13h1v1h-1zM4 14h7v1h-7z"/><path fill="#fff" d="M4 1h2v1h-2zM4 2h2v1h-2zM4 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h1v1h-1zM1 7h1v1h-1zM4 7h8v1h-8zM1 8h2v1h-2zM4 8h9v1h-9zM2 9h10v1h-10zM3 10h9v1h-9zM3 11h8v1h-8zM4 12h7v1h-7zM4 13h6v1h-6z"/></svg>';
+  const V = { 'tour-rotterdam': ['assets/tour-rotterdam.mp4?v=9f5e7ad6', 'assets/tour-rotterdam.webp?v=cbb43379'], 'quiz-barcelona': ['assets/quiz-barcelona.mp4?v=e0bad23d', 'assets/quiz-barcelona.webp?v=e5703c25'], 'day-prague': ['assets/day-prague.mp4?v=7b9b347e', 'assets/day-prague.webp?v=c0fbab1e'] };
+  const load = play => { const [f, p] = V[now.dataset.v]; if (demo.getAttribute('src') !== f) { demo.poster = p; demo.src = f; } if (play) demo.play().catch(() => {}); };
+  opts.forEach(o => { o.insertAdjacentHTML('beforeend', hand); o.onclick = () => { now = o; opts.forEach(q => q.setAttribute('aria-pressed', q === o)); $('#what').textContent = o.dataset.s; load(true); if (innerWidth < 900) demo.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }; });
+  const say = () => sound.textContent = demo.muted ? 'Sound on' : 'Sound off'; sound.onclick = () => { demo.muted = !demo.muted; say(); load(true); };
+  demo.onclick = () => demo.paused ? load(true) : demo.pause();
+  if (calm) demo.controls = true;
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) { load(!calm); tick(); } else demo.pause(); }, { threshold: .25 }).observe(demo);
+  const tick = () => { if (demo.duration) bar.style.transform = `scaleX(${1 - demo.currentTime / demo.duration})`; bar.style.background = demo.duration && demo.currentTime / demo.duration > .66 ? '#F2694B' : ''; if (seen) requestAnimationFrame(tick); };
+  // map and drawing
+  const cmp = $('#cmp'); cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%'));
+})();
+</script>
+</body>
+</html>
