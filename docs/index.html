@@ -149,7 +149,7 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
 
 <header class="top">
   <div class="film" id="film">
-    <picture><source media="(max-width: 899px) and (orientation: portrait)" srcset="assets/top-tall.webp?v=805c2ba9" width="360" height="640"><img src="assets/top-wide.webp?v=24e7f168" width="640" height="360" alt="A rubber duck, taller than most houses, swims in the river in Rotterdam. Everything is pixel art."></picture>
+    <picture><source media="(max-width: 899px) and (orientation: portrait)" srcset="assets/top-tall.webp?v=d6b2ea71" width="360" height="640"><img src="assets/top-wide.webp?v=cc1face1" width="640" height="360" alt="A rubber duck, taller than most houses, swims in the river in Rotterdam. Everything is pixel art."></picture>
     <div class="name"><img src="assets/icon-180.png?v=9cca1725" width="34" height="34" alt="">Real City Kit</div>
     <button class="mini" id="stop" type="button" hidden>Pause</button>
   </div>
@@ -176,7 +176,7 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
       <div class="time" aria-hidden="true"><i id="bar"></i></div>
     </div>
     <div class="show">
-      <video id="demo" width="720" height="1280" poster="assets/tour-rotterdam.webp?v=cbb43379" muted loop playsinline preload="none" aria-label="Example video made with the kit"></video>
+      <video id="demo" width="720" height="1280" poster="assets/tour-rotterdam.webp?v=6abac42c" muted loop playsinline preload="none" aria-label="Example video made with the kit"></video>
       <div><span id="what">Rotterdam, 14 seconds</span><button class="mini" id="sound" type="button">Sound on</button></div>
     </div>
   </div>
@@ -187,8 +187,8 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
     <h2>The houses are real.</h2>
     <p>On the left is the free map of Lisbon. On the right is the same place, drawn by the kit. Move the line.</p>
     <div class="cmp" id="cmp">
-      <img src="assets/lisbon-drawn.webp?v=4fc33d05" width="480" height="360" loading="lazy" alt="Lisbon at the river as pixel art, with red roofs, trees and a giant duck in the water">
-      <img src="assets/lisbon-map.webp?v=cc05e441" width="480" height="360" loading="lazy" alt="The same place as map lines: outlines of houses, streets, trees and the river">
+      <img src="assets/lisbon-drawn.webp?v=d528dd31" width="480" height="360" loading="lazy" alt="Lisbon at the river as pixel art, with red roofs, trees and a giant duck in the water">
+      <img src="assets/lisbon-map.webp?v=2cfd735e" width="480" height="360" loading="lazy" alt="The same place as map lines: outlines of houses, streets, trees and the river">
       <span class="l">Map</span><span class="r">Video</span><u></u>
       <input type="range" min="0" max="100" value="46" aria-label="Move the line between the map and the drawing">
     </div>
@@ -218,7 +218,7 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
     </div>
     <div class="out">
       <p>What came out: Lisbon, 14 seconds, with music. My laptop needed about half a minute for it.</p>
-      <div><img src="assets/lisbon-1.webp?v=4e98e3df" width="360" height="640" loading="lazy" alt="Text: A giant duck in Lisbon"><img src="assets/lisbon-2.webp?v=98e0e2bd" width="360" height="640" loading="lazy" alt="Text: 11,005 buildings from the real map"><img src="assets/lisbon-3.webp?v=f6dbc77e" width="360" height="640" loading="lazy" alt="The Elevador de Santa Justa between red roofs"><img src="assets/lisbon-4.webp?v=421300ee" width="360" height="640" loading="lazy" alt="Lisbon at night. Text: Which city is next?"></div>
+      <div><img src="assets/lisbon-1.webp?v=2923625b" width="360" height="640" loading="lazy" alt="Text: A giant duck in Lisbon"><img src="assets/lisbon-2.webp?v=de5526ca" width="360" height="640" loading="lazy" alt="Text: 11,005 buildings from the real map"><img src="assets/lisbon-3.webp?v=3e30276e" width="360" height="640" loading="lazy" alt="The Elevador de Santa Justa between red roofs"><img src="assets/lisbon-4.webp?v=fe267626" width="360" height="640" loading="lazy" alt="Lisbon at night. Text: Which city is next?"></div>
     </div>
   </div>
 </section>
@@ -294,7 +294,7 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
   // moving picture at the top: loaded after the still picture, not for people who asked for less motion
   const film = $('#film'), stop = $('#stop'), tall = matchMedia('(max-width: 899px) and (orientation: portrait)');
   if (!calm) {
-    const v = document.createElement('video'), src = () => tall.matches ? 'assets/top-tall.mp4?v=23d37171' : 'assets/top-wide.mp4?v=d5e77d9b'; let off = false;
+    const v = document.createElement('video'), src = () => tall.matches ? 'assets/top-tall.mp4?v=e20ef160' : 'assets/top-wide.mp4?v=9eb2a5d7'; let off = false;
     Object.assign(v, { muted: true, loop: true, playsInline: true, src: src() }); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.style.visibility = 'hidden';
     v.addEventListener('playing', () => { v.style.visibility = ''; stop.hidden = false; }, { once: true });
     film.querySelector('picture').after(v); const go = () => { if (!off) v.play().catch(() => {}); }; go();
@@ -305,7 +305,7 @@ footer { padding: 48px 0 calc(56px + env(safe-area-inset-bottom)); color: var(--
   // A, B, C
   const demo = $('#demo'), bar = $('#bar'), sound = $('#sound'), opts = [...document.querySelectorAll('.opt')]; let now = opts[0], seen = false;
   const hand = '<svg viewBox="0 0 13 15" width="39" height="45" aria-hidden="true" shape-rendering="crispEdges"><path fill="#0F2236" d="M4 0h2v1h-2zM3 1h1v1h-1zM6 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM6 4h4v1h-4zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h3v1h-3zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM12 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM2 10h1v1h-1zM12 10h1v1h-1zM2 11h1v1h-1zM11 11h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM3 13h1v1h-1zM10 13h1v1h-1zM4 14h7v1h-7z"/><path fill="#fff" d="M4 1h2v1h-2zM4 2h2v1h-2zM4 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h1v1h-1zM1 7h1v1h-1zM4 7h8v1h-8zM1 8h2v1h-2zM4 8h9v1h-9zM2 9h10v1h-10zM3 10h9v1h-9zM3 11h8v1h-8zM4 12h7v1h-7zM4 13h6v1h-6z"/></svg>';
-  const V = { 'tour-rotterdam': ['assets/tour-rotterdam.mp4?v=9f5e7ad6', 'assets/tour-rotterdam.webp?v=cbb43379'], 'quiz-barcelona': ['assets/quiz-barcelona.mp4?v=e0bad23d', 'assets/quiz-barcelona.webp?v=e5703c25'], 'day-prague': ['assets/day-prague.mp4?v=7b9b347e', 'assets/day-prague.webp?v=c0fbab1e'] };
+  const V = { 'tour-rotterdam': ['assets/tour-rotterdam.mp4?v=6622cb87', 'assets/tour-rotterdam.webp?v=6abac42c'], 'quiz-barcelona': ['assets/quiz-barcelona.mp4?v=c3bbd5fc', 'assets/quiz-barcelona.webp?v=e5703c25'], 'day-prague': ['assets/day-prague.mp4?v=3ca8c93a', 'assets/day-prague.webp?v=6b7323a6'] };
   const load = play => { const [f, p] = V[now.dataset.v]; if (demo.getAttribute('src') !== f) { demo.poster = p; demo.src = f; } if (play) demo.play().catch(() => {}); };
   opts.forEach(o => { o.insertAdjacentHTML('beforeend', hand); o.onclick = () => { now = o; opts.forEach(q => q.setAttribute('aria-pressed', q === o)); $('#what').textContent = o.dataset.s; load(true); if (innerWidth < 900) demo.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }; });
   const say = () => sound.textContent = demo.muted ? 'Sound on' : 'Sound off'; sound.onclick = () => { demo.muted = !demo.muted; say(); load(true); };
